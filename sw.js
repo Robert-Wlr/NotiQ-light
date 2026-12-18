@@ -1,6 +1,6 @@
 // NotiQ light – Service Worker: hält die App offline verfügbar. Daten liegen nie hier, sondern verschlüsselt im Browser-Speicher.
 // Alles wird zuerst aus dem Netz geholt (Updates kommen sofort an), offline aus dem Speicher.
-const CACHE = "notiq-light-v4";
+const CACHE = "notiq-light-v5";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html"]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

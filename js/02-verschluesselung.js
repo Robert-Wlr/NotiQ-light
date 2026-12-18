@@ -17,4 +17,4 @@ async function decryptStr(str,pw){
   return {obj:JSON.parse(new TextDecoder().decode(pt)),key,salt};
 }
 let saveT=null,lastSaved=null;
-function save(){if(LIGHT){LDIRTY=true;lightPersist();return}clearTimeout(saveT);saveT=setTimeout(async()=>{if(!KEY)return;const s=await encryptObj(DB,KEY,SALT);if(ls.set(STORE,s)){ls.set(`${KENNUNG}.savedAt`,String(Date.now()));lastSaved=new Date();renderStatus();if(typeof fileWrite==="function")fileWrite(s)}},300)}
+function save(){if(LIGHT){LDIRTY=true;lightPersist();return}clearTimeout(saveT);saveT=setTimeout(async()=>{if(!KEY)return;const s=await encryptObj(DB,KEY,SALT);if(ls.set(STORE,s)){ls.set(`${KENNUNG}.savedAt`,String(Date.now()));lastSaved=new Date();renderStatus();if(typeof fileWrite==="function")fileWrite(s);if(typeof cloudPush==="function")cloudPush(s)}},300)}

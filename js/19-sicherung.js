@@ -2,6 +2,8 @@
 /* ================== Sicherung ================== */
 function openBackup(fromLock){
   dialog(`<h2>Sicherung</h2>
+  ${fromLock?"":`<div class="rubric">Cloud-Konto · Computer, iPad und Handy</div>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><span class="note" style="flex:1;min-width:200px">${cloudOn()?`Verbunden mit <b>${cloudName()}</b> – jede Änderung wird dort verschlüsselt gespeichert.`:"Dropbox oder OneDrive direkt verbinden. Funktioniert auch auf iPad und Handy."}</span><button class="btn ${cloudOn()?"":"pri"}" id="cloudb">${I.cloud}${cloudOn()?"Cloud-Konto …":"Cloud-Konto verbinden …"}</button></div>`}
   ${fromLock?"":fsSupported()?`<div class="rubric">Cloud-Datei · automatisch speichern</div>
   <p style="margin:0;color:var(--mut);line-height:1.5">Verbinde einmal pro Gerät eine Datei in deinem OneDrive-, Google-Drive- oder Dropbox-Ordner. ${NAME} speichert jede Änderung verschlüsselt hinein, der Cloud-Ordner lädt sie hoch. Beim nächsten Start genügt ein Klick auf „Zugriff erlauben“.</p>
   ${FS.h?`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pet-l);padding:10px 14px;border-left:3px solid var(--pet)"><span><b>Verbunden: ${esc(FS.name)}</b><br><span class="note">${FS.perm?(FS.last?"zuletzt gespeichert "+FS.last.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"bereit"):"Zugriff in dieser Sitzung noch nicht erlaubt"}</span></span><span class="row" style="gap:6px">${FS.perm?`<button class="btn" id="fchk">Auf neueren Stand prüfen</button>`:`<button class="btn pri" id="fallow">Zugriff erlauben</button>`}<button class="btn" id="fdis">Trennen</button></span></div>`
@@ -13,6 +15,7 @@ function openBackup(fromLock){
   <div id="bpw"></div><div class="err" id="be"></div>
   <div class="row" style="justify-content:flex-end"><button class="btn" id="bx">Schließen</button></div>`,d=>{
     d.querySelector("#bx").onclick=()=>d.close();
+    const cb=d.querySelector("#cloudb");if(cb)cb.onclick=()=>{if(DEMO)return toast("In der Demo nicht verfügbar");d.close();openCloud()};
     const bs=d.querySelector("#bs");if(bs)bs.onclick=async()=>{if(DEMO){toast("In der Demo gibt es keine Sicherung");return}if(!fsSupported())return shareBackup();const s=await encryptObj(DB,KEY,SALT);download(new Blob([s],{type:"application/json"}),`${DATEI}_${new Date().toLocaleDateString("sv")}.notiq`);markBackup()};
     const on=(id,f)=>{const b=d.querySelector(id);if(b)b.onclick=()=>{if(DEMO)return toast("In der Demo nicht verfügbar");d.close();f()}};
     on("#fnew",()=>fileConnect(false));on("#fold",()=>fileConnect(true));on("#fallow",fileAllow);on("#fchk",()=>fileCheckNewer(true));on("#fdis",fileDisconnect);

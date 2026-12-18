@@ -7,7 +7,7 @@ function migrate(){if(!DB.years){const y={id:uid(),name:DB.year||schuljahrHeute(
   DB.years.forEach(y=>(y.korr||[]).forEach(kMigrate))}
 const Y=()=>DB.years.find(y=>y.id===DB.cur)||DB.years[DB.years.length-1];
 const RO=()=>!!Y().locked;
-function start(){migrate();if(!DEMO&&!LIGHT)timerOnUnlock();applyTheme();bumpLock();loadRepoScales();if(!LIGHT){if(!ls.get(`${KENNUNG}.lastBackup`))markBackup();setTimeout(fileInit,0)}setTimeout(mountTimer,0);if(!view.cls||!Y().classes.find(c=>c.id===view.cls))view.cls=Y().classes[0]?.id;render()}
+function start(){migrate();if(!DEMO&&!LIGHT)timerOnUnlock();applyTheme();bumpLock();loadRepoScales();if(!LIGHT){if(!ls.get(`${KENNUNG}.lastBackup`))markBackup();setTimeout(fileInit,0);setTimeout(()=>{if(typeof cloudAfterUnlock==="function")cloudAfterUnlock()},400)}setTimeout(mountTimer,0);if(!view.cls||!Y().classes.find(c=>c.id===view.cls))view.cls=Y().classes[0]?.id;render()}
 const cur=()=>Y().classes.find(c=>c.id===view.cls);
 function render(){
   if(!LIGHT&&!bereichAn(view.mode))view.mode="buch";
@@ -113,14 +113,14 @@ function renderStatus(){
     <span style="display:flex;justify-content:space-between;align-items:center"><span class="rubric">Sicherung</span><span class="bkmore">…</span></span>
     ${FS.h?(FS.perm?`<span class="bks" style="color:${FS.err?"var(--red)":"var(--pet)"}">${I.cloud}${esc(FS.err||("Cloud-Datei "+(FS.last?"· "+hm(FS.last):"verbunden")))}</span>`
       :`<span class="bks">${I.cloud}„${esc(FS.name)}“</span><button class="btn" id="fallow2" style="justify-content:center;font-size:12px;padding:5px 8px;background:var(--hon-l);border-color:var(--hon-b);color:var(--ink);font-weight:600">Zugriff erlauben</button>`)
-      :`<span class="bks">${I.cloud}keine Cloud-Datei</span>`}
+      :cloudOn()?"":`<span class="bks">${I.cloud}keine Cloud-Datei</span>`}${cloudStatusHTML()}
     <span class="bks">${I.book}lokal${lastSaved?" · "+hm(lastSaved):" gespeichert"}</span>
     <button class="btn bksave" id="bksave" title="Speichern (Strg+S / ⌘+S)">${I.disk}Speichern<kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?"⌘S":"Strg+S"}</kbd></button>
   </div>
   <div class="srow"><span class="slock" title="${l.on?"Automatische Sperre nach "+l.min+" min ohne Nutzung":"Automatische Sperre aus"}${bio?" · "+esc(bioLabel()):""}">${I.lock}${l.on?l.min+" min":"aus"}${bio?" · "+(bioLabel().split(" ")[0]):""}</span>${icons}</div>`;
   const bs2=$("#bksave");if(bs2)bs2.onclick=e=>{e.stopPropagation();saveNow()};
   const bk=$("#bkc");if(bk){bk.onclick=e=>{if(e.target.closest("#fallow2")||e.target.closest("#bksave"))return;openBackup(false)};bk.onkeydown=e=>{if(e.key==="Enter")openBackup(false)}}
-  if($("#fallow2"))$("#fallow2").onclick=fileAllow;
+  if($("#fallow2"))$("#fallow2").onclick=fileAllow;cloudBindStatus();
   if($("#lk"))$("#lk").onclick=lock;
   if($("#as"))$("#as").onclick=openAppSettings;
   $("#th").onclick=toggleTheme;
