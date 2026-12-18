@@ -3,73 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NotiQ light – Korrektur-Rechner und Timer</title>
+<title>NotiQ light – Korrigieren ohne Umweg</title>
+<meta name="claude:search" content="Vorstellungsseite der Web-App NotiQ light für Lehrkräfte: Punkte eintragen, Note sofort sehen, mit Notenschlüsseln, Rechenhilfen, Notenverteilung, Druck, CSV-Export und Korrektur-Timer. Ohne Konto und ohne Passwort, Daten bleiben nur im Browserfenster. Honiggelb und Petrol gestaltet, mit Screenshots von Laptop und Handy.">
+<meta name="description" content="NotiQ light: Klassenarbeiten und Tests im Browser auswerten. Punkte rein, Noten raus – mit Notenschlüsseln, Hilfen, Notenverteilung, Druck, Export und Korrektur-Timer. Ohne Konto, ohne Speicherung.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans";font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}
-:root{--pet:#3E5C5A;--hon:#E7B44F;--hon-t:#9A6A12;--hon-l:#FCEFCF;--ink:#1E2524;--mut:#5E6766;--faint:#8A9291;--line:#DCE1E0;--bg:#FFFFFF;--bg2:#F4F6F5}
-@media (prefers-color-scheme:dark){:root{--pet:#7FB3AA;--hon-t:#E7B44F;--hon-l:#2E2716;--ink:#E6ECEB;--mut:#A3AEAD;--faint:#7D8988;--line:#2A3534;--bg:#121817;--bg2:#171F1E}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-.top{height:5px;background:var(--hon)}
-.wrap{max-width:860px;margin:0 auto;padding:0 24px}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
-.wm{font-weight:700;letter-spacing:-.03em;line-height:1;display:inline-flex;align-items:center;gap:.06em;font-size:28px}
-.wm b{color:var(--pet);box-shadow:inset 0 0 0 .075em var(--pet);border-radius:.14em;padding:.04em .14em .07em;position:relative}
-.wm b i{position:absolute;top:0;right:0;width:.28em;height:.28em;background:var(--hon);border-radius:0 .14em 0 .28em}
-.wm small{font-size:.6em;font-weight:500;color:var(--faint);margin-left:.22em;align-self:flex-end}
-.btn{display:inline-flex;align-items:center;padding:11px 18px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--pet);color:var(--pet)}
-.btn.pri{background:var(--pet);color:#fff}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:40px 0 16px;letter-spacing:-.02em}
-h2{font-size:24px;margin:40px 0 10px;letter-spacing:-.01em}
-.rub{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--hon-t)}
-.lead{font-size:20px;color:var(--mut)}
-ul{padding-left:22px}li{margin:4px 0}
-.box{background:var(--bg2);border-left:3px solid var(--hon);padding:14px 18px;margin:18px 0}
-ol li{margin:6px 0}
-code{background:var(--bg2);padding:1px 5px;border-radius:3px;font-size:.92em}
-footer{color:var(--faint);font-size:14px;padding:40px 0}
+:root{color-scheme:light;--pet:#3E5C5A;--tief:#2E4644;--hon:#E7B44F;--hon-l:#FCEFCF;--ink:#1E2524;--mut:#56605F;--line:#D3DAD8;--bg:#FFFFFF;--bg2:#F6F3EA}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--pet:#8FC1B8;--hon-l:#2E2716;--ink:#E6ECEB;--mut:#A9B4B2;--line:#2F3C3A;--bg:#121817;--bg2:#1A201C}}
+:root[data-theme=dark]{color-scheme:dark;--pet:#8FC1B8;--hon-l:#2E2716;--ink:#E6ECEB;--mut:#A9B4B2;--line:#2F3C3A;--bg:#121817;--bg2:#1A201C}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure{margin:0}h2{font-size:clamp(30px,4vw,46px);font-weight:700;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}h3{font-size:20px;font-weight:700;line-height:1.25}
+img{display:block;max-width:100%;height:auto}a{color:inherit}.w{max-width:1200px;margin:0 auto;padding-inline:24px}.mut{color:var(--mut)}.lead{font-size:19px;color:var(--mut);max-width:62ch}
+section{padding-block:clamp(64px,8vw,104px)}
+.wm{font-weight:700;letter-spacing:-.03em;line-height:1;display:inline-flex;align-items:center;gap:.06em;font-size:27px;text-decoration:none;color:var(--ink)}.wm b{color:#3E5C5A;box-shadow:inset 0 0 0 .075em #3E5C5A;border-radius:.14em;padding:.04em .14em .07em;position:relative;background:#fff}.wm i{position:absolute;top:0;right:0;width:.28em;height:.28em;background:#E7B44F;border-radius:0 .14em 0 .28em}.wm span{font-size:.62em;font-weight:500;color:var(--mut);align-self:flex-end;margin-left:.22em;padding-bottom:.08em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:7px;font-weight:600;text-decoration:none;border:1.5px solid currentColor}.btn.p{background:var(--tief);color:#fff;border-color:var(--tief)}
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--pet);outline-offset:3px}
+.sh{border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 26px 60px -34px rgba(16,36,34,.5)}.ph{border:7px solid #1A2423;border-radius:30px;background:#fff;box-shadow:0 26px 50px -26px rgba(16,36,34,.6);overflow:hidden}
 </style>
 </head>
 <body>
-<div class="top"></div>
-<div class="wrap">
-<header><span class="wm" aria-label="NotiQ light">Not<b>iQ<i></i></b><small>light</small></span><a class="btn pri" href="index.html">App öffnen</a></header>
-<div class="rub">Korrektur-Rechner · Pomodoro-Timer</div>
-<h1>Arbeiten auswerten – ohne Konto, ohne Passwort.</h1>
-<p class="lead">NotiQ light ist der Korrekturteil von NotiQ als eigene kleine App: Punkte eintragen, Noten und Notenverteilung sehen, drucken, als CSV exportieren. Dazu der Korrektur-Timer.</p>
 
-<h2>Was drin ist</h2>
-<ul>
-<li><b>Deutsch, Englisch, Pflege</b> mit denselben Notenschlüsseln wie NotiQ – Pflege allein oder mit 1–4 Kolleg:innen (Einzel- und Gesamtnote).</li>
-<li>Abzug Sprache (Deutsch), Zähler „x von y korrigiert“, Hilfen (Fehler pro Seite, Additionshilfe, Berechnung Englisch), Notenverteilung.</li>
-<li><b>Aufgaben nachträglich ändern</b>: „+“ und „−“ im Tabellenkopf. Entfernte Aufgaben behalten ihre Punkte und sind beim erneuten Hinzufügen wieder da.</li>
-<li><b>„f“ = fehlt</b>: In A1 getippt graut die Zeile aus, sie zählt nicht in Ø, Verteilung und Zähler. Punkte eintragen hebt es wieder auf.</li>
-<li>Namen eintippen oder aus Excel einfügen (Kopfzeile wird erkannt, „2-“, „2+“ und „1,75“ werden umgerechnet).</li>
-<li>Einzelansicht mit unscharfem Hintergrund – die Punkte der anderen bleiben verborgen.</li>
-<li>Drucken / PDF – auch am iPad (Teilen → Drucken oder „In Dateien sichern“).</li>
-<li>Korrektur-Timer mit Stapeln, Restzeit und Klängen.</li>
-</ul>
+<style>
+.hero{background:var(--hon);color:#1E2524;overflow:clip}.hero .wm{color:#1E2524}.hero .wm span{color:#5a4a20}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-block:20px}.nav nav{display:flex;gap:4px 22px;flex-wrap:wrap;font-size:15.5px}.nav nav a{text-decoration:none;padding-block:8px}.nav nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.hi{padding-block:clamp(28px,5vw,56px) 0}.hi h1{font-size:clamp(42px,6.6vw,80px);line-height:1.02;letter-spacing:-.028em;font-weight:700;max-width:14ch;text-wrap:balance}.hi p{font-size:20px;max-width:56ch;margin-top:20px;color:#3d3317}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.hero .btn:not(.p){color:#1E2524}
+.hb{position:relative;margin-top:clamp(36px,5vw,60px);padding-right:clamp(0px,13vw,170px)}.hb .sh{border-radius:10px 10px 0 0;border-bottom:0}.hb .cut{overflow:hidden;max-height:560px}.hb .ph{position:absolute;right:0;bottom:-10px;width:clamp(120px,21vw,240px);border-radius:30px 30px 0 0;border-bottom:0}
+@media (max-width:600px){.hb{padding:56px 34px 0 0}.hb .ph{border-width:4px;border-radius:18px 18px 0 0}}
+</style>
+<header class="hero">
+ <div class="w nav"><a class="wm" href="#top" id="top" aria-label="NotiQ light">Not<b>iQ<i></i></b><span>light</span></a>
+  <nav aria-label="Seitenbereiche"><a href="#leistung">Was sie leistet</a><a href="#hilfen">Hilfen</a><a href="#handy">Handy</a><a href="#daten">Datenschutz</a><a href="#fragen">Fragen</a></nav></div>
+ <div class="w hi">
+  <h1>Punkte rein. Note steht da.</h1>
+  <p>NotiQ light wertet Klassenarbeiten und Tests direkt im Browser aus: Punkte je Aufgabe eintragen, Note, Klassenschnitt und Notenverteilung stehen sofort da. Ohne Konto, ohne Passwort, ohne Installation.</p>
+  <div class="cta"><a class="btn p" href="index.html">App öffnen</a><a class="btn" href="#leistung">Was sie kann</a></div>
+  <div class="hb"><div class="cut"><img class="sh" src="assets/korrektur.webp" width="1600" height="900" alt="Auswertung einer Englisch-Klassenarbeit: Punkte je Aufgabe, Punkte gesamt, Note und mündliche Note je Schüler:in, rechts Fortschritt, Durchschnitt und die Hilfe Inhalt und Sprache"></div>
+   <img class="ph" src="assets/handy-liste.webp" width="780" height="1688" alt="Dieselbe Arbeit am Handy: Liste aller Schüler:innen mit Punkten und Note"></div>
+ </div>
+</header>
 
-<h2 id="daten">Wo die Daten liegen</h2>
-<p>Namen und Punkte stehen nur in diesem Browserfenster. Beim Schließen fragt der Browser nach, solange es Änderungen seit dem letzten Export gibt. Gemerkt werden auf dem Gerät nur Timer-Einstellungen, Hell/Dunkel und das Kürzel für Ausdrucke.</p>
-<div class="box"><b>Am Ende: „CSV exportieren“.</b> Die Datei enthält alle Punkte, „fehlt“-Einträge, Kolleg:innen-Punkte und Excel-Formeln. In NotiQ unter Korrektur → „Aus NotiQ light importieren“ wird sie wieder eingelesen und den Schüler:innen zugeordnet. Excel öffnet sie direkt.</div>
+<style>
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,36px);margin-top:44px}
+.vals div{border-top:3px solid var(--hon);padding-top:16px;display:flex;flex-direction:column;gap:8px}.vals b{font-size:40px;line-height:1;letter-spacing:-.02em;color:var(--pet)}
+@media (max-width:860px){.vals{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:460px){.vals{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="leistung"><div class="w">
+ <h2>Weniger Rechnen. Mehr Zeit fürs Korrigieren.</h2>
+ <p class="lead" style="margin-top:16px">Der Stapel Arbeiten ist schon Arbeit genug. NotiQ light nimmt dir alles ab, was danach kommt: Summen, Notenschlüssel, Schnitt, Verteilung, die fertige Liste.</p>
+ <div class="vals">
+  <div><b>0</b><h3>Rechenschritte von Hand</h3><p class="mut">Jeder Punkt aktualisiert Summe, Note, Klassenschnitt und Notenverteilung sofort.</p></div>
+  <div><b>0</b><h3>Konten und Passwörter</h3><p class="mut">Seite öffnen, loslegen. Nichts einrichten, nichts merken, nichts zurücksetzen.</p></div>
+  <div><b>1</b><h3>Klick zum Ausdruck</h3><p class="mut">Ergebnisliste mit Notenspiegel als PDF oder auf Papier – für die Akte oder die Rückgabe.</p></div>
+  <div><b>20</b><h3>Aufgaben je Arbeit</h3><p class="mut">Halbe oder ganze Punkte, Aufgaben jederzeit mit + und − ergänzen oder ausblenden.</p></div>
+ </div>
+</div></section>
 
-<h2 id="schluessel">Notenschlüssel dauerhaft ändern</h2>
-<p>Grenzen lassen sich anpassen – „nur für diese Arbeit“ oder „dauerhaft“. Dauerhaft heißt in NotiQ light: über eine Datei im GitHub-Ordner.</p>
-<ol>
-<li>Nach dem Speichern auf <b>„notenschluessel.json exportieren“</b> tippen.</li>
-<li>Auf GitHub das NotiQ-light-Repository öffnen → <b>Add file → Upload files</b>.</li>
-<li>Datei hineinziehen (die alte wird ersetzt) → <b>Commit changes</b>.</li>
-<li>Nach ein bis zwei Minuten lädt NotiQ light den Schlüssel bei jedem Start.</li>
-</ol>
+<style>
+.ko{background:var(--bg2)}.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.fl{display:flex;flex-direction:column;gap:22px;margin-top:28px}.fl h3{margin-bottom:4px}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="ko"><div class="w two">
+ <img class="sh" src="assets/neu.webp" width="758" height="534" alt="Neue Auswertung in vier Schritten: Vorlage, Art der Arbeit, Fach und Anzahl der Schüler:innen">
+ <div><h2>In vier Schritten zur fertigen Tabelle.</h2>
+  <div class="fl">
+   <div><h3>Jede Art von Leistung</h3><p class="mut">Klassenarbeit, Test, GFS, Projekt, praktische Arbeit oder eigene Bezeichnung. Vorlagen wie „Kurztest“ oder „Aufsatz mit Abzug“ füllen alles mit einem Klick.</p></div>
+   <div><h3>Namen in Sekunden</h3><p class="mut">Eintippen oder die Namensliste direkt aus Excel einfügen. Punkte lassen sich genauso übernehmen – auch Noten wie „2-“ oder „1,75“.</p></div>
+   <div><h3>Mit allem, was dazugehört</h3><p class="mut">Mündliche Note neben den Punkten, Notenabzug (z. B. für Sprache) mit Endnote, oder eine gemeinsam korrigierte Arbeit mit bis zu vier Kolleg:innen samt Einzel- und Gesamtnote.</p></div>
+  </div></div>
+</div></section>
 
-<h2>Installieren</h2>
-<p>Am iPad/iPhone in Safari: Teilen → „Zum Home-Bildschirm“. Am Laptop in Chrome/Edge: Installieren-Symbol in der Adressleiste. Die App funktioniert danach auch offline.</p>
+<style>
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,5vw,72px);align-items:center}.hl .sh{max-width:300px}
+.hlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:32px}.hlist div{background:var(--bg2);border-radius:10px;padding:18px 20px}.hlist h3{font-size:18px;margin-bottom:6px}
+@media (max-width:860px){.hl{grid-template-columns:minmax(0,1fr)}.hlist{grid-template-columns:minmax(0,1fr)}.hl .sh{justify-self:center}}
+</style>
+<section id="hilfen"><div class="w hl">
+ <div><h2>Die Nebenrechnungen erledigt die App.</h2>
+  <p class="lead" style="margin-top:16px">Hilfen, die du pro Arbeit zuschaltest. Sie stehen direkt neben der Tabelle, und mit einem Klick landet das Ergebnis in der Zelle, die du gerade bearbeitest.</p>
+  <div class="hlist">
+   <div><h3>Inhalt &amp; Sprache</h3><p class="mut">Für Schreibaufgaben: Sprache aus Korrektheit und Ausdruck – 50 : 50 oder deine eigene Gewichtung. Die Rechnung steht sichtbar daneben.</p></div>
+   <div><h3>Additionshilfe</h3><p class="mut">Teilpunkte einer Aufgabe zusammenzählen, ohne Taschenrechner und ohne Tippfehler.</p></div>
+   <div><h3>Fehler pro Seite</h3><p class="mut">Fehlerzahl und Seiten eintragen, der Quotient für den Sprachabzug steht sofort da.</p></div>
+  </div></div>
+ <img class="sh" src="assets/hilfen.webp" width="286" height="595" alt="Hilfen neben der Tabelle: Inhalt 16 plus Sprache aus Korrektheit 8,5 und Ausdruck 7 ergibt 23,8, darunter die Additionshilfe">
+</div></section>
 
-<footer>NotiQ light · gehört zu <a href="https://robert-wlr.github.io/NotiQ/">NotiQ</a>, dem verschlüsselten Notenbuch · Schrift IBM Plex Sans (OFL)</footer>
-</div>
+<style>
+.ha{background:var(--tief);color:#F4F7F6}.ha .lead{color:#D6E1DF}.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:44px;align-items:start}
+.tr figure{display:flex;flex-direction:column;gap:18px}.tr .ph{width:100%;max-width:280px}.tr figcaption{color:#D6E1DF}.tr h3{color:#fff;margin-bottom:4px}
+.tcard{background:#fff;border-radius:12px;overflow:hidden;max-width:300px}
+@media (max-width:760px){.tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-24px;padding-inline:24px;padding-bottom:12px}.tr figure{flex:0 0 76%;scroll-snap-align:start}}
+</style>
+<section class="ha" id="handy"><div class="w">
+ <h2>Korrigieren, wo du gerade bist.</h2>
+ <p class="lead" style="margin-top:16px">Am Laptop mit Tastatur, am Tablet auf dem Sofa, am Handy im Zug. Die App passt sich an und läuft nach dem ersten Öffnen auch offline.</p>
+ <div class="tr">
+  <figure><img class="ph" src="assets/handy-punkte.webp" width="780" height="1688" alt="Eingabe am Handy: große Ziffern, Aufgaben als Kacheln, unten die Note"><figcaption><h3>Große Tasten, eine Person</h3>Punkte über ein eigenes Ziffernfeld, die Note wächst mit. „Weiter“ springt zur nächsten Aufgabe und zur nächsten Arbeit.</figcaption></figure>
+  <figure><img class="ph" src="assets/handy-liste.webp" width="780" height="1688" alt="Liste aller Schüler:innen mit Punkten und Noten, oben Fortschritt und Durchschnitt"><figcaption><h3>Immer im Bild</h3>Wie viele korrigiert sind, wie viele fehlen, wie der Schnitt steht – oben auf einen Blick.</figcaption></figure>
+  <figure><div class="tcard"><img src="assets/timer.webp" width="302" height="264" alt="Korrektur-Timer mit 15 Minuten, Stapel 1 von 5 und Restzeit"></div><figcaption><h3>Korrektur-Timer</h3>Arbeiten in Stapel teilen, Minuten pro Arbeit festlegen, Pausen einhalten. Die Restzeit zeigt, wann du fertig bist.</figcaption></figure>
+ </div>
+</div></section>
+
+<style>.ks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,5vw,64px);align-items:center}@media (max-width:860px){.ks{grid-template-columns:minmax(0,1fr)}}</style>
+<section><div class="w ks">
+ <div><h2>Der richtige Notenschlüssel ist schon da.</h2>
+  <p class="lead" style="margin-top:16px">Schlüssel für 2BFS, BK (Viertel- und Zehntelnoten), BG Eingangs- und Kursstufe und Pflege sind eingebaut. Eigene Schlüssel legst du in wenigen Schritten an – mit Notenformat, Prozentgrenzen und Punktetabelle zum Ausdrucken.</p>
+  <p class="mut" style="margin-top:14px">Grenzwert-Fälle wie 2,5 entscheidest du selbst: zur besseren oder zur schlechteren Note.</p>
+  <p class="mut" style="margin-top:14px"><b style="color:var(--ink)">Einmal erstellt, immer dabei:</b> Eigene Schlüssel exportierst du als Datei und liest sie jederzeit wieder ein – auf einem anderen Gerät, im nächsten Schuljahr oder bei Kolleg:innen, die genauso bewerten. Liegt die Datei im Ordner der App, sind deine Schlüssel bei jedem Start automatisch da.</p></div>
+ <img class="sh" src="assets/schluessel.webp" width="1600" height="900" alt="Notenschlüssel mit Punktegrenzen je Note">
+</div></section>
+
+<style>.ex{background:var(--bg2)}.li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:32px}.li div{border-left:3px solid var(--pet);padding-left:16px}@media (max-width:760px){.li{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="ex"><div class="w">
+ <h2>Fertig heißt: fertig zum Weitergeben.</h2>
+ <div class="li">
+  <div><h3>Drucken und PDF</h3><p class="mut">Ergebnisliste mit Notenspiegel, Einzelblatt pro Schüler:in, Notenschlüssel – auch am iPad über „Teilen → Drucken“.</p></div>
+  <div><h3>CSV und Excel</h3><p class="mut">Alle Punkte und Noten als Datei, – in Excel mit funktionierenden Formeln zum Weiterrechnen.</p></div>
+  <div><h3>„fehlt“ statt Lücke</h3><p class="mut">Ein „f“ in der ersten Aufgabe markiert fehlende Arbeiten. Sie zählen nicht in Schnitt und Verteilung und lassen sich nachtragen.</p></div>
+ </div>
+</div></section>
+
+<style>.da{background:var(--tief);color:#F4F7F6}.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}.dl b{display:block;font-size:19px;margin-bottom:6px;color:#fff}.dl p{color:#D6E1DF}@media (max-width:760px){.dl{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="da" id="daten"><div class="w">
+ <h2>Was du einträgst, bleibt bei dir.</h2>
+ <p class="lead" style="margin-top:16px;color:#D6E1DF">NotiQ light speichert keine Namen und keine Punkte – weder auf einem Server noch dauerhaft im Browser.</p>
+ <div class="dl">
+  <div><b>Kein Server</b><p>Die App läuft vollständig in deinem Browser. Keine Anmeldung, keine Übertragung, keine Cloud.</p></div>
+  <div><b>Nur im Fenster</b><p>Die Daten leben im geöffneten Fenster. Bevor du es schließt, erinnert der Browser dich an den Export.</p></div>
+  <div><b>Gemerkt wird nur das Praktische</b><p>Timer-Einstellungen, Hell/Dunkel und dein Kürzel für Ausdrucke – mehr nicht.</p></div>
+ </div>
+</div></section>
+
+<style>.fa{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px)}.fa details{border-top:1px solid var(--line);padding:16px 0}.fa details:last-child{border-bottom:1px solid var(--line)}.fa summary{cursor:pointer;font-weight:600;font-size:18px}.fa details p{margin-top:8px;color:var(--mut)}@media (max-width:860px){.fa{grid-template-columns:minmax(0,1fr)}}</style>
+<section id="fragen"><div class="w fa">
+ <h2>Was Lehrkräfte wissen wollen</h2>
+ <div>
+  <details open><summary>Muss ich etwas installieren?</summary><p>Nein. NotiQ light öffnet sich im Browser. Auf Handy und Tablet kannst du es zum Home-Bildschirm hinzufügen, dann startet es wie eine App und funktioniert auch offline.</p></details>
+  <details><summary>Was passiert, wenn ich das Fenster schließe?</summary><p>Dann sind Namen und Punkte weg – das ist Absicht. Exportiere die Arbeit vorher als CSV oder Excel oder drucke sie aus; der Browser fragt vor dem Schließen nach.</p></details>
+  <details><summary>Passt das zu meiner Schulart?</summary><p>Viertelnoten, Dezimalnoten und Notenpunkte sind dabei, ebenso die gängigen Schlüssel der beruflichen Schulen. Für alles andere legst du einen eigenen Schlüssel an.</p></details>
+  <details><summary>Können wir eine Arbeit gemeinsam korrigieren?</summary><p>Ja. Bei Arbeiten, die mehrere Lehrkräfte gemeinsam stellen, trägst du deine Punkte und die der Kolleg:innen ein. Daraus entsteht die Gesamtnote, auf Wunsch zusätzlich eine Einzelnote für deinen Teil.</p></details>
+  <details><summary>Muss ich meinen eigenen Notenschlüssel jedes Mal neu anlegen?</summary><p>Nein. Unter „Notenschlüssel → Einlesen / Exportieren“ sicherst du alle eigenen Schlüssel in einer Datei und liest sie beim nächsten Mal mit einem Klick wieder ein.</p></details>
+  <details><summary>Kostet das etwas?</summary><p>Nein. Keine Anmeldung, keine Werbung, kein Abo.</p></details>
+ </div>
+</div></section>
+
+<style>.en{text-align:center;background:var(--hon);color:#1E2524}.en .cta{justify-content:center}footer{padding-block:28px;font-size:14px;color:var(--mut)}footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}</style>
+<section class="en"><div class="w"><h2>Die nächste Arbeit wartet schon.</h2><p class="lead" style="margin:16px auto 0;color:#3d3317">Öffnen, Namen einfügen, korrigieren. In zwei Minuten startklar.</p><div class="cta"><a class="btn p" href="index.html">App öffnen</a></div></div></section>
+<footer><div class="w"><span class="wm" aria-label="NotiQ light">Not<b>iQ<i></i></b><span>light</span></span><span>© 2026 Robert Willrich · Alle Namen in den Bildern sind erfunden.</span></div></footer>
 </body>
 </html>
