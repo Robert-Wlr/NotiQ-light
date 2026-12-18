@@ -1,0 +1,14 @@
+{
+  "name": "NotiQ light",
+  "short_name": "NotiQ light",
+  "description": "Korrektur-Rechner und Pomodoro-Timer für Lehrkräfte – ohne Passwort, Daten nur im Arbeitsspeicher.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E7B44F",
+  "lang": "de",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotiQ light – Korrektur-Rechner und Timer</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}
+:root{--pet:#3E5C5A;--hon:#E7B44F;--hon-t:#9A6A12;--hon-l:#FCEFCF;--ink:#1E2524;--mut:#5E6766;--faint:#8A9291;--line:#DCE1E0;--bg:#FFFFFF;--bg2:#F4F6F5}
+@media (prefers-color-scheme:dark){:root{--pet:#7FB3AA;--hon-t:#E7B44F;--hon-l:#2E2716;--ink:#E6ECEB;--mut:#A3AEAD;--faint:#7D8988;--line:#2A3534;--bg:#121817;--bg2:#171F1E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{height:5px;background:var(--hon)}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+.wm{font-weight:700;letter-spacing:-.03em;line-height:1;display:inline-flex;align-items:center;gap:.06em;font-size:28px}
+.wm b{color:var(--pet);box-shadow:inset 0 0 0 .075em var(--pet);border-radius:.14em;padding:.04em .14em .07em;position:relative}
+.wm b i{position:absolute;top:0;right:0;width:.28em;height:.28em;background:var(--hon);border-radius:0 .14em 0 .28em}
+.wm small{font-size:.6em;font-weight:500;color:var(--faint);margin-left:.22em;align-self:flex-end}
+.btn{display:inline-flex;align-items:center;padding:11px 18px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--pet);color:var(--pet)}
+.btn.pri{background:var(--pet);color:#fff}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:40px 0 16px;letter-spacing:-.02em}
+h2{font-size:24px;margin:40px 0 10px;letter-spacing:-.01em}
+.rub{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--hon-t)}
+.lead{font-size:20px;color:var(--mut)}
+ul{padding-left:22px}li{margin:4px 0}
+.box{background:var(--bg2);border-left:3px solid var(--hon);padding:14px 18px;margin:18px 0}
+ol li{margin:6px 0}
+code{background:var(--bg2);padding:1px 5px;border-radius:3px;font-size:.92em}
+footer{color:var(--faint);font-size:14px;padding:40px 0}
+</style>
+</head>
+<body>
+<div class="top"></div>
+<div class="wrap">
+<header><span class="wm" aria-label="NotiQ light">Not<b>iQ<i></i></b><small>light</small></span><a class="btn pri" href="index.html">App öffnen</a></header>
+<div class="rub">Korrektur-Rechner · Pomodoro-Timer</div>
+<h1>Arbeiten auswerten – ohne Konto, ohne Passwort.</h1>
+<p class="lead">NotiQ light ist der Korrekturteil von NotiQ als eigene kleine App: Punkte eintragen, Noten und Notenverteilung sehen, drucken, als CSV exportieren. Dazu der Korrektur-Timer.</p>
+
+<h2>Was drin ist</h2>
+<ul>
+<li><b>Deutsch, Englisch, Pflege</b> mit denselben Notenschlüsseln wie NotiQ – Pflege allein oder mit 1–4 Kolleg:innen (Einzel- und Gesamtnote).</li>
+<li>Abzug Sprache (Deutsch), Zähler „x von y korrigiert“, Hilfen (Fehler pro Seite, Additionshilfe, Berechnung Englisch), Notenverteilung.</li>
+<li><b>Aufgaben nachträglich ändern</b>: „+“ und „−“ im Tabellenkopf. Entfernte Aufgaben behalten ihre Punkte und sind beim erneuten Hinzufügen wieder da.</li>
+<li><b>„f“ = fehlt</b>: In A1 getippt graut die Zeile aus, sie zählt nicht in Ø, Verteilung und Zähler. Punkte eintragen hebt es wieder auf.</li>
+<li>Namen eintippen oder aus Excel einfügen (Kopfzeile wird erkannt, „2-“, „2+“ und „1,75“ werden umgerechnet).</li>
+<li>Einzelansicht mit unscharfem Hintergrund – die Punkte der anderen bleiben verborgen.</li>
+<li>Drucken / PDF – auch am iPad (Teilen → Drucken oder „In Dateien sichern“).</li>
+<li>Korrektur-Timer mit Stapeln, Restzeit und Klängen.</li>
+</ul>
+
+<h2 id="daten">Wo die Daten liegen</h2>
+<p>Namen und Punkte stehen nur in diesem Browserfenster. Beim Schließen fragt der Browser nach, solange es Änderungen seit dem letzten Export gibt. Gemerkt werden auf dem Gerät nur Timer-Einstellungen, Hell/Dunkel und das Kürzel für Ausdrucke.</p>
+<div class="box"><b>Am Ende: „CSV exportieren“.</b> Die Datei enthält alle Punkte, „fehlt“-Einträge, Kolleg:innen-Punkte und Excel-Formeln. In NotiQ unter Korrektur → „Aus NotiQ light importieren“ wird sie wieder eingelesen und den Schüler:innen zugeordnet. Excel öffnet sie direkt.</div>
+
+<h2 id="schluessel">Notenschlüssel dauerhaft ändern</h2>
+<p>Grenzen lassen sich anpassen – „nur für diese Arbeit“ oder „dauerhaft“. Dauerhaft heißt in NotiQ light: über eine Datei im GitHub-Ordner.</p>
+<ol>
+<li>Nach dem Speichern auf <b>„notenschluessel.json exportieren“</b> tippen.</li>
+<li>Auf GitHub das NotiQ-light-Repository öffnen → <b>Add file → Upload files</b>.</li>
+<li>Datei hineinziehen (die alte wird ersetzt) → <b>Commit changes</b>.</li>
+<li>Nach ein bis zwei Minuten lädt NotiQ light den Schlüssel bei jedem Start.</li>
+</ol>
+
+<h2>Installieren</h2>
+<p>Am iPad/iPhone in Safari: Teilen → „Zum Home-Bildschirm“. Am Laptop in Chrome/Edge: Installieren-Symbol in der Adressleiste. Die App funktioniert danach auch offline.</p>
+
+<footer>NotiQ light · gehört zu <a href="https://robert-wlr.github.io/NotiQ/">NotiQ</a>, dem verschlüsselten Notenbuch · Schrift IBM Plex Sans (OFL)</footer>
+</div>
+</body>
+</html>
