@@ -14,13 +14,30 @@ function tone(f,dur,type,vol,delay=0,glide){const ac=audio();if(!ac)return;const
 function noiseBurst(vol,dur,hp){const ac=audio();if(!ac)return;const len=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   f.type="highpass";f.frequency.value=hp||1500;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
-function brown(on){const ac=audio();if(!ac)return;if(on&&!TT.noise){const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let l=0;
-  for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=T().vol*.6;s.connect(g).connect(ac.destination);s.start();TT.noise={s,g}}
-  if(!on&&TT.noise){TT.noise.s.stop();TT.noise=null}}
-function doTick(sec){const t=T(),v=t.vol;if(!v)return;
-  if(t.tickS==="klick")noiseBurst(v*.5,.02,3000);
-  else if(t.tickS==="uhr")tone(sec%2?1400:1100,.03,"square",v*.12);
-  else if(t.tickS==="feuer"){if(Math.random()<.7)noiseBurst(v*(.2+Math.random()*.5),.03+Math.random()*.05,600+Math.random()*1500);if(Math.random()<.4)setTimeout(()=>noiseBurst(v*.3,.02,900),200+Math.random()*500)}}
+/* Konzentrationsklänge: echte Loops (Ordner sounds/), nahtlos über Web Audio wiederholt */
+const LOOPS=[["regen","Regen"],["feuer","Lagerfeuer"],["uhr","Uhr"],["voegel","Vögel"],["rauschen","Brown Noise"]];
+const LOOPF={regen:"rain",feuer:"fireplace",uhr:"clock",voegel:"birds",rauschen:"brown-noise"};
+const LOOPG={regen:1,feuer:1,uhr:1,voegel:1,rauschen:1.15};
+const LB={};
+/* alte Einstellungen weiterführen („Klicken“ gab es früher) */
+const loopKey=k=>k==="klick"?"uhr":LOOPF[k]?k:null;
+/* MP3 hat am Anfang und Ende kurze Stille – abschneiden, damit der Loop ohne Lücke läuft */
+function trimBuf(ac,b){const n=b.length,ch=b.numberOfChannels,th=2e-4,lim=Math.min(6000,n>>2);let a=0,e=n;
+  const amp=i=>{let m=0;for(let c=0;c<ch;c++){const v=Math.abs(b.getChannelData(c)[i]);if(v>m)m=v}return m};
+  while(a<lim&&amp(a)<th)a++;while(e>n-lim&&amp(e-1)<th)e--;if(!a&&e===n)return b;
+  const o=ac.createBuffer(ch,e-a,b.sampleRate);for(let c=0;c<ch;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(a,e));return o}
+function loopBuf(k){const ac=audio();if(!ac)return Promise.resolve(null);
+  if(!LB[k])LB[k]=fetch(`sounds/${LOOPF[k]}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej))).then(b=>trimBuf(ac,b)).catch(()=>{delete LB[k];return null});
+  return LB[k]}
+const loopVol=k=>Math.min(1.2,(T()?T().vol:.4)*1.1*(LOOPG[k]||1));
+function loopPlay(k){k=loopKey(k);if(TT.noise&&TT.noise.k===k)return;const ac=audio();
+  if(TT.noise){const o=TT.noise;TT.noise=null;if(o.s&&ac){try{o.g.gain.setTargetAtTime(0,ac.currentTime,.12);o.s.stop(ac.currentTime+.6)}catch(e){}}}
+  if(!k||!ac)return;const tok={k};TT.noise=tok;
+  loopBuf(k).then(b=>{if(TT.noise!==tok||!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;
+    s.connect(g).connect(ac.destination);s.start();g.gain.setTargetAtTime(loopVol(k),ac.currentTime,.25);tok.s=s;tok.g=g})}
+/* Probehören beim Auswählen: ein paar Sekunden, dann leise aus */
+function loopPreview(k){const ac=audio();ac?.resume?.();TT.pv=Date.now()+5000;loopPlay(k)}
 function endSignal(){const t=T(),v=Math.min(1,t.vol*1.4+.15);
   if(t.endS==="klingel"){tone(2093,1.2,"sine",v*.5);tone(4186,.6,"sine",v*.15);tone(2093,1.2,"sine",v*.5,.35);tone(4186,.6,"sine",v*.15,.35)}
   else if(t.endS==="gong"){tone(196,3.5,"sine",v*.6);tone(294,3,"sine",v*.3);tone(392,2.5,"sine",v*.15)}
@@ -29,18 +46,19 @@ function endSignal(){const t=T(),v=Math.min(1,t.vol*1.4+.15);
 function timerLoop(){
   const t=T();if(!t||!TT.el)return;
   if(t.cur&&t.cur.run){const e=tNow(),per=t.min*60,sec=Math.floor(e);
-    if(e<per){if(t.tickS==="rauschen")brown(true);else{brown(false);if(sec!==TT.lastTick){TT.lastTick=sec;doTick(sec)}}}
-    else{brown(false);if(!t.cur.rang){t.cur.rang=true;endSignal();save()}}}
-  else brown(false);
+    TT.pv=0;
+    if(e<per)loopPlay(t.tickS);
+    else{loopPlay(null);if(!t.cur.rang){t.cur.rang=true;endSignal();save()}}}
+  else if(!(TT.pv>Date.now()))loopPlay(null);
   drawTimer(false);
 }
-function openTimer(){if(!BEREICH.timer)return;if(!DB.timer)DB.timer={on:true,view:"big",total:24,stack:6,min:12,done:0,cur:null,vol:.4,tickS:"uhr",endS:"klingel",label:""};DB.timer.on=true;if(DB.timer.view==="off")DB.timer.view="big";save();mountTimer()}
+function openTimer(){if(!BEREICH.timer)return;if(!DB.timer)DB.timer={on:true,view:"big",total:24,stack:6,min:12,done:0,cur:null,vol:.4,tickS:"regen",endS:"klingel",label:""};DB.timer.on=true;if(DB.timer.view==="off")DB.timer.view="big";save();mountTimer()}
 function mountTimer(){
   if(!BEREICH.timer||!DB||!DB.timer||!DB.timer.on){unmountTimer();return}
   if(!TT.el){TT.el=document.createElement("aside");TT.el.id="tmr";TT.el.setAttribute("aria-label","Korrektur-Timer");document.body.appendChild(TT.el);TT.int=setInterval(timerLoop,250)}
   drawTimer(true);
 }
-function unmountTimer(){document.body.classList.remove("tdocked");brown(false);clearInterval(TT.int);TT.int=null;TT.el&&TT.el.remove();TT.el=null}
+function unmountTimer(){document.body.classList.remove("tdocked");TT.pv=0;loopPlay(null);clearInterval(TT.int);TT.int=null;TT.el&&TT.el.remove();TT.el=null}
 function drawTimer(full){
   const t=T(),el=TT.el;if(!el)return;
   const per=t.min*60,e=tNow(),rem=per-e,over=t.cur&&rem<0,doneAll=t.done>=t.total;
@@ -67,7 +85,7 @@ function drawTimer(full){
     <div id="tpane"></div>`;
   }
   el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>timerAct(b.dataset.a));
-  const vol=el.querySelector("[data-vol]");if(vol)vol.oninput=()=>{t.vol=+vol.value;if(TT.noise)TT.noise.g.gain.value=t.vol*.6;save()};
+  const vol=el.querySelector("[data-vol]");if(vol)vol.oninput=()=>{t.vol=+vol.value;if(TT.noise&&TT.noise.g)TT.noise.g.gain.value=loopVol(TT.noise.k);save()};
 }
 function timerAct(a){
   const t=T();audio()?.resume?.();
@@ -95,10 +113,10 @@ function timerPane(kind){
     <div class="tsm">Bereits korrigiert: ${t.done}. Änderungen behalten den Stand.</div><div style="display:flex;gap:6px"><button class="btn" id="tpx">Schließen</button><button class="btn pri" id="tpo">Speichern</button></div></div>`;
     p.querySelector("#tpo").onclick=()=>{t.total=Math.max(1,+p.querySelector("#tt1").value||t.total);t.stack=Math.max(1,+p.querySelector("#tt2").value||t.stack);t.min=Math.max(1,+p.querySelector("#tt3").value||t.min);t.label=p.querySelector("#tt4").value.trim();t.done=Math.min(t.done,t.total);save();drawTimer(true)};
   }else{
-    p.innerHTML=`<div class="tpane"><label>Ticken${sel("ts1",t.tickS,[["uhr","Klassisches Uhrticken"],["klick","Klicken"],["feuer","Lagerfeuer-Knacken"],["rauschen","Braunes Rauschen"],["aus","Aus"]])}</label>
+    p.innerHTML=`<div class="tpane"><label>Klang${sel("ts1",loopKey(t.tickS)||"aus",[...LOOPS,["aus","Aus"]])}</label>
     <label>Endsignal${sel("ts2",t.endS,[["klingel","Rezeptionsklingel"],["gong","Klangschalen-Gong"],["beep","Kurzer Beep"],["troete","Clowns-Tröte"]])}</label>
     <div style="display:flex;gap:6px"><button class="btn" id="tsp">Probehören</button><button class="btn" id="tpx">Schließen</button></div></div>`;
-    p.querySelector("#ts1").onchange=e=>{t.tickS=e.target.value;brown(false);save()};
+    p.querySelector("#ts1").onchange=e=>{t.tickS=e.target.value;save();if(!(t.cur&&t.cur.run))loopPreview(t.tickS)};
     p.querySelector("#ts2").onchange=e=>{t.endS=e.target.value;save()};
     p.querySelector("#tsp").onclick=()=>{audio()?.resume?.();endSignal()};
   }

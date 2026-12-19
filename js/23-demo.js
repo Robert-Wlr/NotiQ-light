@@ -19,7 +19,7 @@ function startDemo(){
   const old={id:uid(),name:schuljahrHeute(-1),locked:true,classes:[newClass("9a","Mathematik",{tests:true})]};demo(old.classes[0]);
   DB.years.unshift(old);DB.cur=y.id;y.korr=[demoKorr(pick("10a"),"ka",["1ka2","1m2"],x=>{x.mdl=true;x.tg.keys.mdl="1m2"}),demoKorr(pick("2BFP2"),"ka",["1ka2"],x=>{x.nK=1;x.mdl=false;x.schulart=x.schulartG="Pflege: 3BFP";x.max=30;x.maxG=60;x.sc=snap(x.schulart);x.scG=snap(x.schulartG);x.tg.keys={noteG:"1ka2"};x.rows.forEach((r,i)=>{r.mdl=null;r.a=r.a.map(v=>v===null?null:Math.round(v)/2);if(r.a[5]!==null)r.k1=12+i})}),demoKorr(pick("8b"),"pk",["1pk2"],x=>{x.name="8b Ku · Praxis 2";x.tg.keys={note:"1pk2"};x.nA=4;x.tasks=[4];x.max=40;x.sc=snap("Drittelnoten 95/50");x.schulart="F:drittel";x.rows.forEach(r=>{r.mdl=null;r.a=r.a.map((v,j)=>j<4?v:null)})})];
   demoOral(pick("8c"));
-  DB.timer={on:false,view:"big",total:24,stack:6,min:12,done:5,cur:null,vol:.4,tickS:"uhr",endS:"klingel",label:"10a M · KA 2"};
+  DB.timer={on:false,view:"big",total:24,stack:6,min:12,done:5,cur:null,vol:.4,tickS:"regen",endS:"klingel",label:"10a M · KA 2"};
   view={mode:"buch",cls:pick("10a").id,showTests:false};
   start();
 }

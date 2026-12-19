@@ -13,7 +13,7 @@ const LKEY=`${KENNUNG}.settings`;
 function lightDB(){let st={};try{st=JSON.parse(ls.get(LKEY)||"{}")||{}}catch(e){}
   const y={id:uid(),name:"",classes:[],locked:false,korr:[]};
   return {v:2,years:[y],cur:y.id,teacher:st.teacher||"",theme:ls.get(`${KENNUNG}.theme`)||"auto",lock:{on:false,min:10},scales:{over:{},own:{}},
-    timer:{on:false,view:"big",total:25,stack:5,min:15,done:0,cur:null,vol:.4,tickS:"uhr",endS:"klingel",...(st.timer||{}),cur:null,done:0,on:false}}}
+    timer:{on:false,view:"big",total:25,stack:5,min:15,done:0,cur:null,vol:.4,tickS:"regen",endS:"klingel",...(st.timer||{}),cur:null,done:0,on:false}}}
 function lightPersist(){if(!LIGHT||!DB)return;const t=DB.timer||{};
   ls.set(LKEY,JSON.stringify({teacher:DB.teacher||"",timer:{view:t.view,stack:t.stack,min:t.min,vol:t.vol,tickS:t.tickS,endS:t.endS,total:t.total}}))}
 function startLight(){DEMO=false;KEY=null;SALT=null;DB=lightDB();view={mode:"erst",cls:null,showTests:false};document.body.classList.add("light");start()}
